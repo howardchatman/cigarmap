@@ -7,18 +7,11 @@ import { Layout } from "@/components/Layout";
 import { CityCard } from "@/components/CityCard";
 import { LeadCapturePopup } from "@/components/LeadCapturePopup";
 import { createClient } from "@/lib/supabase/client";
-import { MapPin, Search, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Search, ArrowRight, ArrowUpRight } from "lucide-react";
 import "./lounge.css";
-import { destinations } from "./destinations";
-const backup = destinations.map(({ name, state, image }) => ({
-  id: name + state,
-  name,
-  slug: encodeURIComponent(name + ", " + state),
-  heroImage: image,
-  isFeatured: false,
-  loungeCount: 0,
-}));
-
+import { areas as backup } from "./Directory";
+import gold from "./cigar_map_icons_gold.webp";
+import Image from "next/image";
 type City = {
   id: string;
   name: string;
@@ -31,12 +24,7 @@ export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const {
-    data: cities = [],
-
-    isError,
-    refetch,
-  } = useQuery<City[]>({
+  const { data: cities = [] } = useQuery<City[]>({
     retry: 1,
     queryKey: ["home-directory"],
     queryFn: async () => {
@@ -67,19 +55,17 @@ export default function Home() {
   const term = query.trim().toLowerCase();
   const fallback = !cities.length;
   const available = fallback ? backup : cities;
-  const href = (city: City) =>
-    fallback
-      ? "https://www.google.com/maps/search/?api=1&query=cigar+lounges+in+" +
-        city.slug
-      : "/cities/" + city.slug;
+  const href = (city: City) => "/cities/" + city.slug;
   const matches = available.filter((c) => c.name.toLowerCase().includes(term));
-  const picks = [...available]
-    .sort(
-      (a, b) =>
-        Number(b.isFeatured) - Number(a.isFeatured) ||
-        b.loungeCount - a.loungeCount,
-    )
-    .slice(0, 6);
+  const picks = fallback
+    ? backup
+    : [...available]
+        .sort(
+          (a, b) =>
+            Number(b.isFeatured) - Number(a.isFeatured) ||
+            b.loungeCount - a.loungeCount,
+        )
+        .slice(0, fallback ? 7 : 6);
   return (
     <Layout>
       <div className="cm">
@@ -110,12 +96,11 @@ export default function Home() {
                   matches.find((c) => c.name.toLowerCase() === term) ||
                   (matches.length === 1 ? matches[0] : null);
                 if (city) {
-                  if (fallback) window.location.assign(href(city));
-                  else router.push(href(city));
+                  router.push(href(city));
                 } else setOpen(true);
               }}
             >
-              <MapPin size={22} color="#875329" />
+              <Image src={gold} width={28} height={28} alt="" />
               <input
                 type="search"
                 placeholder="Search by city"
@@ -139,7 +124,7 @@ export default function Home() {
                     : matches.map((c) => (
                         <Link key={c.id} href={href(c)}>
                           {c.name}
-                          {fallback ? " · Google Maps" : ""}
+
                           <ArrowUpRight size={17} />
                         </Link>
                       ))}
@@ -152,7 +137,7 @@ export default function Home() {
             <div className="cm-links">
               {picks.length ? (
                 <>
-                  <span>{fallback ? "Google Maps" : "Explore"}</span>
+                  <span>Explore</span>
                   {picks.slice(0, 3).map((c) => (
                     <Link key={c.id} href={href(c)}>
                       {c.name}
@@ -172,15 +157,9 @@ export default function Home() {
               All cities <ArrowRight size={19} />
             </Link>
           </div>
-          {fallback && isError && (
-            <p className="mb-5 text-[#dedad1]">
-              Live listings are unavailable. City links open in Google Maps.{" "}
-              <button
-                className="underline cursor-pointer"
-                onClick={() => refetch()}
-              >
-                Retry
-              </button>
+          {fallback && (
+            <p className="mb-6 text-[#dfd8ca]">
+              2025 directory · Cigar lounges and shops by metro area
             </p>
           )}
           {picks.length ? (
@@ -205,7 +184,7 @@ export default function Home() {
                       {city.name}
                     </h3>
                     <span className="flex gap-1 items-center text-[#ffd298] text-sm">
-                      Google Maps <ArrowUpRight size={16} />
+                      {city.loungeCount} listings <ArrowUpRight size={16} />
                     </span>
                   </a>
                 ) : (

@@ -1,9 +1,10 @@
+import {ListingIcon, type ListingPlan} from "./ListingIcon"
 import Link from 'next/link'
 import { MapPin, Star, CheckCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 interface LoungeCardProps {
-  lounge: {
+  lounge: ListingPlan & {
     id: string;
     name: string;
     cityId?: string;
@@ -54,7 +55,7 @@ export function LoungeCard({ lounge }: LoungeCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-4"><ListingIcon listing={lounge}/>
         <h3 className="text-lg font-semibold text-card-foreground group-hover:text-primary transition-colors mb-2">
           {lounge.name}
         </h3>

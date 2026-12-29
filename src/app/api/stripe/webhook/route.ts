@@ -1,3 +1,4 @@
+import {complete,syncPlan} from '@/app/store';
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
@@ -41,6 +42,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
+  try {
+    if (event.type==='checkout.session.completed' && (event.data.object.metadata?.cm_event || event.data.object.metadata?.cm_claim)) {
+      await complete(event.data.object)
+      return NextResponse.json({received:true})
+    }
+    if ((event.type==='customer.subscription.updated'||event.type==='customer.subscription.deleted') && event.data.object.metadata.cm_claim) {
+      await syncPlan(event.data.object)
+      return NextResponse.json({received:true})
+    }
+  } catch { return NextResponse.json({error:'Retry fulfillment'},{status:500}) }
   try {
     switch (event.type) {
       case 'checkout.session.completed':
@@ -221,3 +232,4 @@ async function handlePaymentFailed(invoice: Stripe.Invoice) {
       status: 'failed',
     });
 }
+

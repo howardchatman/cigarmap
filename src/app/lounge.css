@@ -1,0 +1,242 @@
+.cm {
+  background: #111312;
+  color: #fff7e9;
+  --gold: #efb477;
+}
+.cm-wrap {
+  width: 88%;
+  max-width: 1320px;
+  margin: auto;
+}
+.cm-hero {
+  background:
+    linear-gradient(90deg, #080b0a80, transparent 67%),
+    url("/lounge-night.webp") center 58% / cover no-repeat,
+    #090b0a;
+  padding: clamp(66px, 6vw, 110px) 0;
+  border-bottom: 1px solid #efb47738;
+}
+.cm-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  letter-spacing: 0.21em;
+  color: var(--gold);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.cm-label:before {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: currentColor;
+}
+.cm h1,
+.cm h2 {
+  font:
+    400 clamp(66px, 6.65vw, 108px)/0.99 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.048em;
+  margin: 24px 0;
+}
+.cm h1 em {
+  color: var(--gold);
+}
+.cm-intro {
+  font-size: clamp(17px, 1.38vw, 22px);
+  color: #e0ddd6;
+}
+.cm-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fffbf2;
+  padding: 7px 7px 7px 20px;
+  border-radius: 12px;
+  position: relative;
+  width: min(100%, 550px);
+  margin: 32px 0 18px;
+  color: #211a16;
+}
+.cm-search:focus-within {
+  outline: 2px solid #efb477;
+  outline-offset: 4px;
+}
+.cm-search input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  font-size: 17px;
+}
+.cm-search input::placeholder {
+  color: #645d54;
+}
+.cm-search button,
+.cm-owners .cm-row > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #095b58;
+  color: white;
+  cursor: pointer;
+  padding: 14px 24px;
+  border-radius: 8px;
+}
+.cm-search button:hover {
+  background: #08716e;
+}
+.cm-results {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 9px);
+  left: 0;
+  width: 100%;
+  background: #fffbf2;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 15px 45px #0007;
+  max-height: 240px;
+  overflow: auto;
+}
+.cm-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  color: #095b58;
+}
+.cm-results a:hover,
+.cm-links a:hover {
+  text-decoration: underline;
+}
+.cm-links,
+.cm-row,
+.cm-row > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cm-links {
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #f6d2a8;
+  min-height: 24px;
+}
+.cm-links span {
+  color: #bcbab6;
+}
+.cm-row {
+  justify-content: space-between;
+}
+.cm-row > a {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.cm-row > a:hover {
+  color: white;
+}
+.cm h2 {
+  font-size: clamp(34px, 3.45vw, 56px);
+  margin: 0;
+}
+.cm-cities {
+  padding: 54px 0 76px;
+}
+.cm-cities .cm-row {
+  margin-bottom: 30px;
+}
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.cm-owners {
+  background: #112c29;
+  padding: 58px 0;
+  color: #eae4da;
+}
+.cm-owners h2 {
+  margin: 14px 0;
+}
+.cm-owners .cm-row > a {
+  background: var(--gold);
+  color: #241509;
+}
+.cm-owners .cm-row > a:hover {
+  background: #ffcf98;
+}
+@media (max-width: 1050px) {
+  .cm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cm-hero {
+    background-position: 60% center;
+  }
+  .cm-search {
+    max-width: 480px;
+  }
+}
+@media (max-width: 760px) {
+  .cm-hero {
+    padding: 48px 0 28px;
+    background:
+      linear-gradient(
+        180deg,
+        #080b0a 2%,
+        #080b0afe 27%,
+        transparent 62%,
+        #090b0a22 70%,
+        #090b0a 89%
+      ),
+      url("/lounge-night.webp") 90% 65% / auto 58% no-repeat,
+      #080b0a;
+  }
+  .cm h1 {
+    font-size: clamp(44px, 13.4vw, 70px);
+    margin: 18px 0;
+  }
+  .cm-intro {
+    max-width: 320px;
+    font-size: 16px;
+    text-shadow: 0 1px 6px black;
+  }
+  .cm-search {
+    margin-top: clamp(185px, 48vw, 255px);
+    padding-left: 13px;
+    gap: 7px;
+    max-width: none;
+  }
+  .cm-search button {
+    padding: 15px;
+  }
+  .cm-search button span {
+    display: none;
+  }
+  .cm-links {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .cm-grid {
+    grid-template-columns: 1fr;
+  }
+  .cm-owners .cm-row {
+    align-items: start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .cm-cities {
+    padding: 34px 0;
+  }
+  .cm-cities .cm-row {
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .cm h2 {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+  .cm-label {
+    font-size: 10px;
+  }
+}

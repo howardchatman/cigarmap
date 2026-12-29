@@ -123,6 +123,8 @@ export const archive = [
     slug: "dallas",
     state: "TX",
     rows: [
+      ["Monterrey Club", "1401 Turtle Creek Blvd, Dallas, TX 75207"],
+      ["Skyline Lounge & Bar", "2012 Commerce St, Dallas, TX 75201"],
       [
         "Casa de Montecristo Cigar Lounge & Bar",
         "3878 Oak Lawn Ave #350, Dallas, TX 75219",
@@ -605,6 +607,19 @@ export const archive = [
       ["Woodland Cigar Company, LLC", "46 N Sandusky St, Delaware, OH 43015"],
       ["New Havana Cigars", "1183 Chesapeake Ave, Columbus, OH 43212"],
       ["Havana cigar and tobacco", "232 W Olentangy St, Powell, OH 43065"],
+    ],
+  },
+  {
+    name: "Austin",
+    slug: "austin",
+    state: "TX",
+    rows: [
+      ["Overton’s Cigars", "2501 E Cesar Chavez St, Austin, TX 78702"],
+      ["Bobalu Cigar Factory", "8501 Burnet Rd, Suite A, Austin, TX 78757"],
+      [
+        "Casa de Montecristo Austin",
+        "3801 N Capital of Texas Hwy, Suite A100, Austin, TX 78746",
+      ],
     ],
   },
 ];

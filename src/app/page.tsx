@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Club, Spotlight } from "./Club";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/Layout";
 import { CityCard } from "@/components/CityCard";
@@ -21,6 +23,21 @@ type City = {
   loungeCount: number;
 };
 export default function Home() {
+  return (
+    <Suspense fallback={<HomePage />}>
+      <Switch />
+    </Suspense>
+  );
+}
+function Switch() {
+  const view = useSearchParams().get("view");
+  return view && ["account", "chat", "events"].includes(view) ? (
+    <Club />
+  ) : (
+    <HomePage />
+  );
+}
+function HomePage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -150,6 +167,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Spotlight />
         <section className="cm-wrap cm-cities">
           <div className="cm-row">
             <h2>Featured cities</h2>
@@ -159,7 +177,7 @@ export default function Home() {
           </div>
           {fallback && (
             <p className="mb-6 text-[#dfd8ca]">
-              2025 directory · Cigar lounges and shops by metro area
+              Cigar lounges and shops by metro area
             </p>
           )}
           {picks.length ? (
@@ -205,8 +223,8 @@ export default function Home() {
                 Help visitors find your lounge, check hours and plan a visit.
               </p>
             </div>
-            <Link href="/add-lounge">
-              Claim your listing <ArrowUpRight size={19} />
+            <Link href="/?view=account">
+              Claim for free <ArrowUpRight size={19} />
             </Link>
           </div>
         </section>
@@ -215,4 +233,3 @@ export default function Home() {
     </Layout>
   );
 }
-

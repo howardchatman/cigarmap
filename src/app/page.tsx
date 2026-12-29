@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Search, ArrowRight, ArrowUpRight } from "lucide-react";
 import "./lounge.css";
 import { areas as backup } from "./Directory";
-import gold from "./cigar_map_icons_gold.webp";
+import brand from "./cigar_map_icons_color.webp";
 import Image from "next/image";
 type City = {
   id: string;
@@ -100,7 +100,7 @@ export default function Home() {
                 } else setOpen(true);
               }}
             >
-              <Image src={gold} width={28} height={28} alt="" />
+              <Image src={brand} width={28} height={28} alt="" />
               <input
                 type="search"
                 placeholder="Search by city"
@@ -215,3 +215,4 @@ export default function Home() {
     </Layout>
   );
 }
+

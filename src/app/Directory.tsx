@@ -3,7 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, Search } from "lucide-react";
-import gold from "./cigar_map_icons_gold.webp";
+import {TierIcon} from "@/components/TierIcon";
 import blue from "./cigar_map_icons_blue.webp";
 import { archive } from "./archive";
 import { destinations } from "./destinations";
@@ -43,7 +43,7 @@ export function AreaGrid() {
               }}
             >
               <Image
-                src={gold}
+                src={blue}
                 width={36}
                 height={36}
                 alt=""
@@ -102,7 +102,7 @@ export function Directory({ area }: { area: (typeof archive)[number] }) {
               key={address}
               className="rounded-xl bg-[#1b201f] border border-white/10 p-6"
             >
-              <Image src={blue} alt="" width={34} height={34} />
+              <TierIcon tier="Basic" />
               <h2
                 style={{
                   fontSize: 27,
@@ -126,3 +126,4 @@ export function Directory({ area }: { area: (typeof archive)[number] }) {
     </section>
   );
 }
+

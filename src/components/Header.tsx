@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import wordmark from "./cigarmap.webp";
 import { Menu, X, UserRound, Plus } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -25,17 +26,15 @@ export function Header() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="flex items-center text-[28px] tracking-[-.04em]"
+          className="block w-[190px] sm:w-[218px] max-w-[72%] shrink-0"
         >
           <Image
-            src="/cigar-pin.png"
-            width={52}
-            height={52}
-            alt=""
+            src={wordmark}
+            alt="CigarMap.net home"
             priority
-            className="-ml-2 mr-1"
+            unoptimized
+            className="block h-auto w-full"
           />
-          Cigar<span className="text-[#efb477]">Map</span>
         </Link>
         <nav
           aria-label="Main"
@@ -43,7 +42,7 @@ export function Header() {
           onClick={() => setOpen(false)}
           className={
             (open ? "flex" : "hidden") +
-            " absolute inset-x-0 top-20 flex-col bg-[#0d100f] px-[6%] pb-7 gap-6 lg:static lg:flex lg:flex-row lg:items-center lg:p-0 lg:gap-9"
+            " absolute inset-x-0 top-20 flex-col bg-[#0d100f] px-[6%] pb-7 gap-6 lg:static lg:flex lg:flex-row lg:items-center lg:p-0 lg:gap-5 xl:gap-9"
           }
         >
           {links.map(([label, url]) => (

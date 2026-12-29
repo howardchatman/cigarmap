@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import wordmark from "./cigarmap.webp";
 
 export function Footer() {
   return (
@@ -8,9 +9,13 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <Image src="/cigar-pin.png" alt="" width={42} height={42} />
-              <span className="text-xl font-bold">CigarMap</span>
+            <Link href="/" className="block mb-4 w-[208px] max-w-full">
+              <Image
+                src={wordmark}
+                alt="CigarMap.net home"
+                unoptimized
+                className="block h-auto w-full"
+              />
             </Link>
             <p className="text-[#fff8e9]/70 max-w-md">
               Your global directory for cigar lounges, cigar bars, and cigar

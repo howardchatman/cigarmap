@@ -9,6 +9,15 @@ import { LeadCapturePopup } from "@/components/LeadCapturePopup";
 import { createClient } from "@/lib/supabase/client";
 import { MapPin, Search, ArrowRight, ArrowUpRight } from "lucide-react";
 import "./lounge.css";
+import { destinations } from "./destinations";
+const backup = destinations.map(({ name, state, image }) => ({
+  id: name + state,
+  name,
+  slug: encodeURIComponent(name + ", " + state),
+  heroImage: image,
+  isFeatured: false,
+  loungeCount: 0,
+}));
 
 type City = {
   id: string;
@@ -24,10 +33,11 @@ export default function Home() {
   const [open, setOpen] = useState(false);
   const {
     data: cities = [],
-    isLoading,
+
     isError,
     refetch,
   } = useQuery<City[]>({
+    retry: 1,
     queryKey: ["home-directory"],
     queryFn: async () => {
       const { data, error } = await createClient()
@@ -55,8 +65,15 @@ export default function Home() {
     },
   });
   const term = query.trim().toLowerCase();
-  const matches = cities.filter((c) => c.name.toLowerCase().includes(term));
-  const picks = [...cities]
+  const fallback = !cities.length;
+  const available = fallback ? backup : cities;
+  const href = (city: City) =>
+    fallback
+      ? "https://www.google.com/maps/search/?api=1&query=cigar+lounges+in+" +
+        city.slug
+      : "/cities/" + city.slug;
+  const matches = available.filter((c) => c.name.toLowerCase().includes(term));
+  const picks = [...available]
     .sort(
       (a, b) =>
         Number(b.isFeatured) - Number(a.isFeatured) ||
@@ -92,8 +109,10 @@ export default function Home() {
                 const city =
                   matches.find((c) => c.name.toLowerCase() === term) ||
                   (matches.length === 1 ? matches[0] : null);
-                if (city) router.push("/cities/" + city.slug);
-                else setOpen(true);
+                if (city) {
+                  if (fallback) window.location.assign(href(city));
+                  else router.push(href(city));
+                } else setOpen(true);
               }}
             >
               <MapPin size={22} color="#875329" />
@@ -115,18 +134,15 @@ export default function Home() {
               </button>
               {open && term && (
                 <div className="cm-results">
-                  {isLoading
-                    ? "Loading cities…"
-                    : isError
-                      ? "City search unavailable."
-                      : !matches.length
-                        ? "No matching cities yet."
-                        : matches.map((c) => (
-                            <Link key={c.id} href={"/cities/" + c.slug}>
-                              {c.name}
-                              <ArrowUpRight size={17} />
-                            </Link>
-                          ))}
+                  {!matches.length
+                    ? "No matching cities yet."
+                    : matches.map((c) => (
+                        <Link key={c.id} href={href(c)}>
+                          {c.name}
+                          {fallback ? " · Google Maps" : ""}
+                          <ArrowUpRight size={17} />
+                        </Link>
+                      ))}
                   <Link href="/cities">
                     Explore all cities <ArrowRight size={18} />
                   </Link>
@@ -136,9 +152,9 @@ export default function Home() {
             <div className="cm-links">
               {picks.length ? (
                 <>
-                  <span>Explore</span>
+                  <span>{fallback ? "Google Maps" : "Explore"}</span>
                   {picks.slice(0, 3).map((c) => (
-                    <Link key={c.id} href={"/cities/" + c.slug}>
+                    <Link key={c.id} href={href(c)}>
                       {c.name}
                     </Link>
                   ))}
@@ -156,17 +172,46 @@ export default function Home() {
               All cities <ArrowRight size={19} />
             </Link>
           </div>
-          {isLoading ? (
-            <p>Loading cities…</p>
-          ) : isError ? (
-            <button onClick={() => refetch()}>
-              Couldn’t load cities. Try again
-            </button>
-          ) : picks.length ? (
+          {fallback && isError && (
+            <p className="mb-5 text-[#dedad1]">
+              Live listings are unavailable. City links open in Google Maps.{" "}
+              <button
+                className="underline cursor-pointer"
+                onClick={() => refetch()}
+              >
+                Retry
+              </button>
+            </p>
+          )}
+          {picks.length ? (
             <div className="cm-grid">
-              {picks.map((city) => (
-                <CityCard key={city.id} city={city} />
-              ))}
+              {picks.map((city) =>
+                fallback ? (
+                  <a
+                    key={city.id}
+                    href={href(city)}
+                    className="flex flex-col justify-end rounded-xl aspect-[1.48] bg-cover bg-center p-6 hover:ring-1 hover:ring-[#efb477]"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(transparent,#000e), url("' +
+                        city.heroImage +
+                        '"),url("/lounge-night.webp")',
+                    }}
+                  >
+                    <h3
+                      className="text-3xl"
+                      style={{ fontFamily: "Georgia,serif" }}
+                    >
+                      {city.name}
+                    </h3>
+                    <span className="flex gap-1 items-center text-[#ffd298] text-sm">
+                      Google Maps <ArrowUpRight size={16} />
+                    </span>
+                  </a>
+                ) : (
+                  <CityCard key={city.id} city={city} />
+                ),
+              )}
             </div>
           ) : (
             <Link href="/cities">See where CigarMap is launching next →</Link>

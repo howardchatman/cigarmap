@@ -1,120 +1,87 @@
-'use client'
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { Menu, X, UserRound, Plus } from "lucide-react";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 
-import Link from 'next/link'
-import Image from 'next/image'
-import { Menu, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useState } from 'react'
-
+const links = [
+  ["Explore Cities", "/cities"],
+  ["About", "/about"],
+  ["Pricing", "/pricing"],
+  ["Contact", "/contact"],
+];
 export function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-secondary/95 backdrop-blur-sm border-b border-border">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link href="/">
-            <Image
-              src="/logo.png"
-              alt="CigarMap.net"
-              width={200}
-              height={60}
-              className="h-auto"
-              priority
-            />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+    <header
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+      className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0d100f] text-[#fff8e9]"
+    >
+      <div className="mx-auto flex w-[88%] max-w-[1320px] items-center justify-between h-20">
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className="flex items-center text-[28px] tracking-[-.04em]"
+        >
+          <Image
+            src="/cigar-pin.png"
+            width={52}
+            height={52}
+            alt=""
+            priority
+            className="-ml-2 mr-1"
+          />
+          Cigar<span className="text-[#efb477]">Map</span>
+        </Link>
+        <nav
+          aria-label="Main"
+          id="cm-nav"
+          onClick={() => setOpen(false)}
+          className={
+            (open ? "flex" : "hidden") +
+            " absolute inset-x-0 top-20 flex-col bg-[#0d100f] px-[6%] pb-7 gap-6 lg:static lg:flex lg:flex-row lg:items-center lg:p-0 lg:gap-9"
+          }
+        >
+          {links.map(([label, url]) => (
             <Link
-              href="/cities"
-              className="text-secondary-foreground/80 hover:text-primary transition-colors"
+              key={url}
+              href={url}
+              aria-current={path === url ? "page" : undefined}
+              className="text-[#e6e3dc] hover:text-[#efb477] aria-[current]:text-[#efb477]"
             >
-              Cities
+              {label}
             </Link>
-            <Link
-              href="/about"
-              className="text-secondary-foreground/80 hover:text-primary transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="/contact"
-              className="text-secondary-foreground/80 hover:text-primary transition-colors"
-            >
-              Contact
-            </Link>
-            <Link
-              href="/pricing"
-              className="text-secondary-foreground/80 hover:text-primary transition-colors"
-            >
-              Pricing
-            </Link>
-            <Button asChild>
-              <Link href="/add-lounge">Add a Lounge</Link>
-            </Button>
-            <Button asChild className="bg-orange hover:bg-orange-dark text-white">
-              <Link href="/login">Sign In</Link>
-            </Button>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-secondary-foreground"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+          ))}
+          <Link
+            href="/login"
+            className="flex items-center gap-2 lg:border-l lg:border-white/20 lg:pl-8 hover:text-[#efb477]"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-
-        {/* Mobile Navigation */}
-        {mobileMenuOpen && (
-          <nav className="md:hidden py-4 border-t border-border">
-            <div className="flex flex-col gap-4">
-              <Link
-                href="/cities"
-                className="text-secondary-foreground/80 hover:text-primary transition-colors py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Cities
-              </Link>
-              <Link
-                href="/about"
-                className="text-secondary-foreground/80 hover:text-primary transition-colors py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                About
-              </Link>
-              <Link
-                href="/contact"
-                className="text-secondary-foreground/80 hover:text-primary transition-colors py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Contact
-              </Link>
-              <Link
-                href="/pricing"
-                className="text-secondary-foreground/80 hover:text-primary transition-colors py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Pricing
-              </Link>
-              <Button asChild className="w-full">
-                <Link href="/add-lounge" onClick={() => setMobileMenuOpen(false)}>
-                  Add a Lounge
-                </Link>
-              </Button>
-              <Button asChild className="w-full bg-orange hover:bg-orange-dark text-white">
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                  Sign In
-                </Link>
-              </Button>
-            </div>
-          </nav>
-        )}
+            <UserRound size={17} />
+            Sign In
+          </Link>
+          <Link
+            href="/add-lounge"
+            className="flex justify-center items-center gap-2 text-[#f5c18a] border border-[#efb477]/70 rounded-lg px-5 py-2.5 hover:bg-[#efb477] hover:text-black"
+          >
+            <Plus size={17} />
+            Add a Lounge
+          </Link>
+        </nav>
+        <button
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded={open}
+          aria-controls="cm-nav"
+          onClick={() => setOpen(!open)}
+          className="lg:hidden p-2"
+        >
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
     </header>
-  )
+  );
 }

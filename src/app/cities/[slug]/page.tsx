@@ -80,6 +80,9 @@ export default function CityDetail() {
         amenities: lounge.amenities || [],
         images: lounge.images || [],
         isFeatured: lounge.is_featured,
+subscription_status:lounge.subscription_status,
+subscription_plan_id:lounge.subscription_plan_id,
+subscription_ends_at:lounge.subscription_ends_at,
         isClaimed: lounge.is_claimed,
       }));
     },
@@ -324,3 +327,4 @@ export default function CityDetail() {
     </Layout>
   );
 }
+

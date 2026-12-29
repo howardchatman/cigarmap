@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import {ListingIcon} from "@/components/ListingIcon";
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Layout } from '@/components/Layout';
@@ -49,6 +50,9 @@ export default function LoungeDetail() {
         amenities: data.amenities || [],
         images: data.images || [],
         isFeatured: data.is_featured,
+subscription_status:data.subscription_status,
+subscription_plan_id:data.subscription_plan_id,
+subscription_ends_at:data.subscription_ends_at,
         isClaimed: data.is_claimed,
         isVerified: data.is_verified,
         instagram: data.instagram,
@@ -120,7 +124,7 @@ export default function LoungeDetail() {
             <div className="lg:col-span-2">
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-4">
-                {lounge.isFeatured && (
+                <ListingIcon listing={lounge}/>{lounge.isFeatured && (
                   <Badge className="bg-accent text-accent-foreground">
                     <Star className="h-3 w-3 mr-1" />
                     Featured
@@ -308,3 +312,4 @@ export default function LoungeDetail() {
     </Layout>
   );
 }
+

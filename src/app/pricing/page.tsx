@@ -1,10 +1,11 @@
 'use client';
 
+import {TierIcon} from "@/components/TierIcon";
 import Link from 'next/link';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { CheckCircle, Star, Crown, ArrowRight } from 'lucide-react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
 
 export default function Pricing() {
   return (
@@ -28,7 +29,7 @@ export default function Pricing() {
             {/* Free Listing */}
             <Card>
               <CardContent className="p-6">
-                <h4 className="text-xl font-bold mb-1">Free Listing</h4>
+                <h4 className="text-xl font-bold mb-1 flex items-center gap-2"><TierIcon tier="Basic"/> Basic · Free Listing</h4>
                 <p className="text-3xl font-bold text-primary mb-4">
                   $0<span className="text-sm font-normal text-muted-foreground">/month</span>
                 </p>
@@ -68,8 +69,7 @@ export default function Pricing() {
               </div>
               <CardContent className="p-6">
                 <h4 className="text-xl font-bold mb-1 flex items-center gap-2">
-                  <Star className="h-5 w-5 text-amber-500" />
-                  Pro Listing
+                  <TierIcon tier="Silver"/> Silver · Pro Listing
                 </h4>
                 <p className="text-3xl font-bold text-primary mb-4">
                   $49<span className="text-sm font-normal text-muted-foreground">/month</span>
@@ -119,8 +119,7 @@ export default function Pricing() {
               </div>
               <CardContent className="p-6">
                 <h4 className="text-xl font-bold mb-1 flex items-center gap-2">
-                  <Crown className="h-5 w-5 text-purple-500" />
-                  Premium Listing
+                  <TierIcon tier="Gold"/> Gold · Premium Listing
                 </h4>
                 <p className="text-3xl font-bold text-primary mb-4">
                   $99<span className="text-sm font-normal text-muted-foreground">/month</span>
@@ -178,3 +177,4 @@ export default function Pricing() {
     </Layout>
   );
 }
+

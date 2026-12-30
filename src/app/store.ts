@@ -4,8 +4,8 @@ import { getStripe } from "@/lib/stripe";
 import type Stripe from "stripe";
 export const store = () =>
   createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    process.env.NEXT_PUBLIC_CM_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_CM_SUPABASE_URL ? process.env.CM_SUPABASE_SECRET_KEY! : process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 export async function syncPlan(sub: Stripe.Subscription) {
@@ -63,3 +63,4 @@ export async function complete(session: Stripe.Checkout.Session) {
       await getStripe().subscriptions.retrieve(session.subscription),
     );
 }
+

@@ -1,4 +1,5 @@
 "use server";
+import { venueNow } from "./venueTime";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe } from "@/lib/stripe";
 import { store, complete, syncPlan } from "./store";
@@ -34,7 +35,9 @@ export async function board(room: string) {
     if (events.error || posts.error || owners.error) throw Error();
     return {
       ready: true,
-      events: events.data,
+      events: events.data.filter(
+        (e) => e.day >= venueNow(venueById(e.venue)?.slug).slice(0, 10),
+      ),
       posts: posts.data,
       owners: owners.data.map((c) => ({
         venue: c.venue,
@@ -228,9 +231,16 @@ export async function act(
         !details ||
         !/^\d{4}-\d\d-\d\d$/.test(day) ||
         !/^\d\d:\d\d$/.test(local_time) ||
-        Date.parse(day) < Date.now() - 172800000
+        !Number.isFinite(Date.parse(day)) ||
+        new Date(day).toISOString().slice(0, 10) !== day ||
+        Number(local_time.slice(0, 2)) > 23 ||
+        Number(local_time.slice(3)) > 59 ||
+        day + "T" + local_time <= venueNow(venueById(venue)?.slug)
       )
-        return { error: "Check the event date, time and details." };
+        return {
+          error:
+            "Add event details and choose a future start time in the venue’s local time zone.",
+        };
       let free = false;
       if (c?.subscription) {
         const sub = await stripe.subscriptions.retrieve(c.subscription);
@@ -238,6 +248,7 @@ export async function act(
         free =
           sub.metadata.cm_claim === c.id &&
           sub.status === "active" &&
+          sub.items.data[0]?.price.currency === "usd" &&
           [4900, 9900].includes(sub.items.data[0]?.price.unit_amount || 0) &&
           sub.items.data[0].current_period_end > Date.now() / 1000;
       }

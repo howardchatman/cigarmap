@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { act, board } from "./actions";
 import { rooms, venues, venueById } from "./catalog";
 import "./club.css";
+import { venueNow } from "./venueTime";
 
 const plans = [
   [
@@ -88,6 +89,16 @@ export function Club() {
   const params = useSearchParams(),
     view = params.get("view") || "account",
     session = params.get("session");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setTimeout(
+      () => setCooldown((s) => Math.max(0, s - 1)),
+      1000,
+    );
+    return () => clearTimeout(timer);
+  }, [cooldown]);
   const [room, setRoom] = useState(rooms[0]),
     [venue, setVenue] = useState(params.get("venue") || ""),
     [user, setUser] = useState<any>(null),
@@ -153,6 +164,31 @@ export function Club() {
       );
     }
   }, [session, user, ready]);
+  const redirectTo = () =>
+    window.location.origin + "/?view=" + encodeURIComponent(view);
+  async function resend(email: string) {
+    if (busy || cooldown || !email) return;
+    setBusy(true);
+    try {
+      const { error } = await getClient().auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: redirectTo() },
+      });
+      if (!error) {
+        setPendingEmail(email);
+        setCooldown(60);
+      }
+      setNotice(
+        error?.message ||
+          "Confirmation requested. Check your inbox and junk folder for the newest link.",
+      );
+    } catch {
+      setNotice("Couldn’t request a new link. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
   function submit(op: string, msg: string) {
     return async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -172,10 +208,20 @@ export function Club() {
                 ...creds,
                 options: {
                   data: { full_name: x.author },
-                  emailRedirectTo: window.location.origin + "/?view=" + view,
+                  emailRedirectTo: redirectTo(),
                 },
               })
             : await auth.signInWithPassword(creds);
+          if (
+            (join && !r.error && !r.data.session) ||
+            r.error?.code === "email_not_confirmed"
+          ) {
+            setPendingEmail(creds.email);
+            setCooldown(r.error ? 0 : 60);
+            form.reset();
+            setNotice("");
+            return;
+          }
           setNotice(
             r.error
               ? r.error.message
@@ -201,6 +247,31 @@ export function Club() {
         : "Member services are temporarily offline. Signups, posting and checkout are paused."}{" "}
       <button onClick={() => feed.refetch()}>Retry</button>
     </aside>
+  ) : !user && pendingEmail ? (
+    <article aria-live="polite">
+      <h2>Check your email</h2>
+      <p>
+        Look for “Confirm your email address” from noreply@cigarmap.net in{" "}
+        <strong>{pendingEmail}</strong>. Check Junk if you don’t see it. Open
+        the newest link, then sign in here.
+      </p>
+      <button
+        disabled={busy || cooldown > 0}
+        onClick={() => resend(pendingEmail)}
+      >
+        {cooldown ? "Resend in " + cooldown + "s" : "Resend confirmation"}
+      </button>
+      <button
+        className="light"
+        onClick={() => {
+          setJoin(false);
+          setPendingEmail("");
+          setNotice("");
+        }}
+      >
+        Go to sign in
+      </button>
+    </article>
   ) : !user ? (
     <form onSubmit={submit("login", "")}>
       <h2>{join ? "Create a free account" : "Welcome back"}</h2>
@@ -221,23 +292,74 @@ export function Club() {
         placeholder="Password (8+ characters)"
       />
       <button disabled={busy}>{join ? "Create account" : "Sign in"}</button>
-      <button type="button" className="light" onClick={() => setJoin(!join)}>
+      {!join && (
+        <button
+          type="button"
+          disabled={busy || cooldown > 0}
+          className="light"
+          onClick={(e) => {
+            const field = e.currentTarget.form?.elements.namedItem(
+              "email",
+            ) as HTMLInputElement;
+            if (field?.reportValidity()) void resend(field.value.trim());
+          }}
+        >
+          {cooldown
+            ? "Resend in " + cooldown + "s"
+            : "Resend confirmation email"}
+        </button>
+      )}
+      <button
+        type="button"
+        className="light"
+        onClick={() => {
+          setNotice("");
+          setJoin(!join);
+        }}
+      >
         {join ? "Already a member? Sign in" : "Create a free account"}
       </button>
     </form>
   ) : null;
+  const [query, setQuery] = useState("");
+  const earliest = venueNow(venueById(venue)?.slug).slice(0, 10);
   const selector = (
-    <label>
-      Venue
-      <select required value={venue} onChange={(e) => setVenue(e.target.value)}>
-        <option value="">Select a lounge or shop</option>
-        {venues.map((v) => (
-          <option key={v.id} value={v.id}>
-            {v.city} · {v.name} · {v.address}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label>
+        Find a venue
+        <input
+          type="search"
+          value={query}
+          placeholder="Lounge, city or street"
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setVenue("");
+          }}
+        />
+      </label>
+      <label>
+        Venue
+        <select
+          required
+          value={venue}
+          onChange={(e) => setVenue(e.target.value)}
+        >
+          <option value="">Select a lounge or shop</option>
+          {venues
+            .filter((v) =>
+              [v.name, v.city, v.address]
+                .join(" ")
+                .toLowerCase()
+                .includes(query.trim().toLowerCase()),
+            )
+            .map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.city} · {v.name} · {v.address}
+              </option>
+            ))}
+        </select>
+      </label>
+    </>
   );
   const y = month.getFullYear(),
     m = month.getMonth(),
@@ -450,6 +572,7 @@ export function Club() {
                       type="date"
                       required
                       key={day}
+                      min={venue ? earliest : undefined}
                       defaultValue={day}
                     />
                   </label>
